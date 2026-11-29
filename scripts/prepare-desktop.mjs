@@ -1,0 +1,14 @@
+import {cp,mkdir,rm,copyFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+if(process.platform!=='win32')throw Error('Run the Windows desktop packaging step on a Windows runner.');
+const dest=path.join(root,'desktop','runtime');
+await rm(dest,{recursive:true,force:true});await mkdir(dest,{recursive:true});
+for(const name of ['bin','server','dist'])await cp(path.join(root,name),path.join(dest,name),{recursive:true});
+await mkdir(path.join(dest,'src'),{recursive:true});
+await copyFile(path.join(root,'src','online-core.mjs'),path.join(dest,'src','online-core.mjs'));
+await copyFile(path.join(root,'package.json'),path.join(dest,'package.json'));
+await copyFile(process.execPath,path.join(dest,'node.exe'));
+await copyFile(path.join(path.dirname(process.execPath),'LICENSE'),path.join(dest,'NODE-LICENSE.txt'));
+console.log('Prepared bundled Windows runtime.');

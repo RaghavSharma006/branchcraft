@@ -12,3 +12,9 @@ WORK_CHECKPOINT.md
 .env.*
 extensions/vscode/runtime/
 *.vsix
+
+# Generated native release files
+desktop/node_modules/
+desktop/runtime/
+desktop/out/
+release/

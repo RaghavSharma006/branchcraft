@@ -5,12 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { openRepository, state, diff, runAction, recovery, commitDetails, withGitEnvironment } from './git.mjs';
 import * as github from './github.mjs';
+import { projectMap } from './project-map.mjs';
+import { connectionConfig, installAgent } from './connect.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
-const port = Number(process.env.BRANCHCRAFT_PORT || 4317);
+let port = Number(process.env.BRANCHCRAFT_PORT ?? 4317);
 const token = randomBytes(32).toString('hex');
 let repo = process.argv[2] ? await openRepository(path.resolve(process.argv[2])) : null;
 let busy = false;
-const origin = `http://127.0.0.1:${port}`;
+let origin = `http://127.0.0.1:${port}`;
 function authenticated(req) { const provided = req.headers['x-branchcraft-token']; if(typeof provided!=='string')return false; const value=Buffer.from(provided); const expected=Buffer.from(token); return value.length===expected.length && timingSafeEqual(value,expected); }
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer');
@@ -25,7 +27,7 @@ const server = http.createServer(async (req, res) => {
     try {
       let body = ''; for await (const chunk of req) { body += chunk; if (body.length > 128000) throw new Error('Request too large.'); }
       const input = JSON.parse(body || '{}');
-      if (['/api/open', '/api/action','/api/github/clone','/api/github/connect','/api/github/create-pull'].includes(url.pathname)) { if (busy) throw new Error('An operation is still running.'); busy = true; lock = true; }
+      if (['/api/open', '/api/action','/api/github/clone','/api/github/connect','/api/github/create-pull','/api/agent-install'].includes(url.pathname)) { if (busy) throw new Error('An operation is still running.'); busy = true; lock = true; }
       let result;
       if (url.pathname === '/api/open') { const next = await openRepository(input.path); result = await state(next); repo = next; }
       else if (url.pathname === '/api/session') result = repo ? await state(repo) : null;
@@ -40,6 +42,9 @@ const server = http.createServer(async (req, res) => {
       else if (!repo) throw new Error('Open a repository first.');
       else if (input.expectedRepo && input.expectedRepo !== repo) throw new Error('The active project changed in another tab. Refresh before continuing.');
       else if (url.pathname === '/api/state') result = await state(repo);
+      else if (url.pathname === '/api/project-map') { if(input.expectedRepo!==repo)throw Error('Refresh the active project first.'); result=await projectMap(repo); }
+      else if (url.pathname === '/api/agent-config') { if(input.expectedRepo!==repo)throw Error('Refresh the active project first.'); result=await connectionConfig(input.client,repo,input.write===true); }
+      else if (url.pathname === '/api/agent-install') { if(input.expectedRepo!==repo||input.confirm!==true)throw Error('Confirm the active project and installation first.'); result=await installAgent(input.client,repo,input.write===true); }
       else if (url.pathname === '/api/commit') result = await commitDetails(repo, input);
       else if (url.pathname === '/api/diff') result = await diff(repo, input);
       else if (url.pathname === '/api/recovery') result = await recovery(repo);
@@ -63,6 +68,7 @@ const server = http.createServer(async (req, res) => {
   } catch { res.writeHead(404).end('Build the interface first: npm run build'); }
 });
 server.listen(port, '127.0.0.1', async () => {
+  port=server.address().port; origin=`http://127.0.0.1:${port}`;
   const url=`${origin}/?session=${token}`;
   console.log(`Branchcraft is ready. Open this private local link:\n${url}`);
   if(process.env.BRANCHCRAFT_OPEN==='1') (await import('./browser.mjs')).openBrowser(url);

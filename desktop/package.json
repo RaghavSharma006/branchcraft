@@ -1,0 +1,51 @@
+{
+  "name": "branchcraft-desktop",
+  "version": "0.4.0-alpha.1",
+  "private": true,
+  "description": "Branchcraft local visual Git workspace",
+  "author": "Branchcraft",
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "in.ravero.branchcraft",
+    "productName": "Branchcraft",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime",
+        "to": "runtime"
+      }
+    ],
+    "artifactName": "Branchcraft-Setup-0.4.0-alpha.1.exe",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": null
+  }
+}

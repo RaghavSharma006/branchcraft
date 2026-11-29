@@ -2,7 +2,7 @@
   "name": "branchcraft",
   "displayName": "Branchcraft",
   "description": "Visual Git in your sidebar, powered by your local repository.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "RaghavSharma006",
   "engines": {
     "vscode": "^1.85.0"
@@ -84,5 +84,9 @@
         }
       ]
     }
-  }
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:branchcraft.graph"
+  ]
 }

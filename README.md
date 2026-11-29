@@ -6,7 +6,7 @@ Branchcraft turns branches, commits and Git operations into a small local web ap
 
 [Try the online explorer](https://branchcraft-rho.vercel.app/) · [Download v0.3.0](https://github.com/RaghavSharma006/branchcraft/releases/tag/v0.3.0) · [AI client setup](integrations/README.md)
 
-> **Alpha:** core workflows are tested, but this is not a replacement for backups. No Electron, database, account requirement for local work, or npm runtime dependencies.
+> **Alpha:** core workflows are tested, but this is not a replacement for backups. The CLI and local web server have no npm runtime dependencies; the optional Windows desktop wrapper uses Electron and bundles Node.js. Git is required.
 
 ## What you can do
 
@@ -130,3 +130,11 @@ The React interface is bundled with Vite. The backend uses Node's standard libra
 - Tested locally on Windows; the CI matrix checks the supported Node versions on Windows and Linux. macOS has not been verified.
 
 Bug reports should include the operation, Git/Node versions and a reproducible example. Remove tokens, private URLs and file contents before sharing logs.
+
+## 0.4.0 desktop preview
+
+The Windows x64 NSIS installer opens the local Git workspace in a dedicated desktop window. Node.js is bundled; Git for Windows is required. Builds are unsigned previews. The Desktop and IDE preview workflow packages the setup EXE, VSIX and CLI archive. CI build artifacts are not automatically promoted to a stable release.
+
+### Project dependency map and agent integration
+
+Use **Project map** in a local repository to inspect bounded file links (relative JS/TS import/require heuristics, not a semantic call graph). The map does not upload source files. Use **Connect AI agent** to generate or explicitly install project-scoped MCP config for Codex, Claude Code, Cursor or Antigravity. MCP defaults to read-only. Optional local writes permit ordinary local branch/commit/merge/stash actions, not pushing or rewriting history. The VSIX supplies editor buttons in compatible VS Code hosts; standalone Codex and Claude apps use MCP rather than an injected editor sidebar. `git_open_workspace` launches the local visual workspace on explicit request.
