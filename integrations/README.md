@@ -32,3 +32,9 @@ Copy the entire skills/branchcraft folder into a supported skill location: ~/.ag
 No arbitrary shell command or force-push interface. No HTTP port or browser session token is needed for MCP. GUI-entered GitHub credentials are not inherited by MCP; Git uses its configured credentials. Separate processes and external editors can still race; use fresh status and avoid concurrent mutations.
 
 Configuration references: [Codex](https://developers.openai.com/codex/mcp), [Claude Code](https://code.claude.com/docs/en/mcp), [Cursor](https://cursor.com/docs/mcp).
+
+## 0.4.0 preview: guided agent setup
+
+Click **Connect AI agent** in the local workspace; select Codex, Claude Code, Cursor or Google Antigravity, choose read-only (default) or local-write mode, review the generated config, then confirm installation. Existing JSON entries are preserved; existing Branchcraft entries and existing Codex TOML files are not overwritten. Restart the agent in the trusted project. Keep machine-specific absolute paths out of Git. Antigravity uses `.agents/mcp_config.json`.
+
+New tools: `git_project_map` (bounded relative JS/TS source-file map), `git_open_workspace` (opens the local graph on explicit request). All mutations are denied by default; opt-in `BRANCHCRAFT_AGENT_WRITE=1` permits branch/switch/selected-file commit/merge/revert/cherry-pick/stash/tag. Remote actions, rewrites and conflict resolution remain manual. Client approvals still apply. No native sidebar is injected into standalone agent applications.

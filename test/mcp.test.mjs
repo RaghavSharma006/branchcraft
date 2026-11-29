@@ -10,11 +10,13 @@ test('client configurations preserve paths and reject unknown clients',async()=>
  assert.equal(c.mcpServers.branchcraft.args.at(-1),'--mcp');
  assert.match(await connectionConfig('codex','.'),/^\[mcp_servers.branchcraft\]/);
  assert.equal(JSON.parse(await connectionConfig('claude','.')).mcpServers.branchcraft.type,'stdio');
+ assert.equal(JSON.parse(await connectionConfig('antigravity','.')).mcpServers.branchcraft.env.BRANCHCRAFT_AGENT_WRITE,'0');
+ assert.equal(JSON.parse(await connectionConfig('cursor','.',true)).mcpServers.branchcraft.env.BRANCHCRAFT_AGENT_WRITE,'1');
  await assert.rejects(connectionConfig('unknown','.'),/Choose/);
 });
 
 test('MCP stdio negotiates, survives invalid requests, reads status and rejects stale changes',{timeout:30000},async()=>{
- const child=spawn(process.execPath,['bin/branchcraft.mjs',process.cwd(),'--mcp'],{stdio:['pipe','pipe','pipe']});
+ const child=spawn(process.execPath,['bin/branchcraft.mjs',process.cwd(),'--mcp'],{stdio:['pipe','pipe','pipe'],env:{...process.env,BRANCHCRAFT_AGENT_WRITE:'1'}});
  const waiting=new Map();let seq=0;let stderr='';child.stderr.on('data',b=>stderr+=b);
  const lines=readline.createInterface({input:child.stdout});
  lines.on('line',line=>{const r=JSON.parse(line);waiting.get(r.id)?.(r);waiting.delete(r.id);});
@@ -23,9 +25,11 @@ test('MCP stdio negotiates, survives invalid requests, reads status and rejects 
   const init=await call('initialize',{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:'test',version:'1'}});
   assert.equal(init.result.protocolVersion,'2024-11-05');
   child.stdin.write('null\n');
-  const list=await call('tools/list',{});assert.equal(list.result.tools.length,4);
+  const list=await call('tools/list',{});assert.equal(list.result.tools.length,6);
   const status=await call('tools/call',{name:'git_status',arguments:{}});assert.equal(status.result.isError,undefined);
   assert.ok(JSON.parse(status.result.content[0].text).path);
+  const map=await call('tools/call',{name:'git_project_map',arguments:{}});assert.equal(map.result.isError,undefined);assert.ok(Array.isArray(JSON.parse(map.result.content[0].text).nodes));
+  const blocked=await call('tools/call',{name:'git_action',arguments:{action:'push',expectedHead:'stale'}});assert.equal(blocked.result.isError,true);assert.match(blocked.result.content[0].text,/manually/);
   const stale=await call('tools/call',{name:'git_action',arguments:{action:'branch',name:'never-created',expectedHead:'stale'}});
   assert.equal(stale.result.isError,true);assert.match(stale.result.content[0].text,/changed/);
   assert.equal(stderr,'');

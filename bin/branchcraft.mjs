@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('Branchcraft — visual Git, without the command memorization.\n\n  branchcraft [folder]             Start the local UI (port 4317)\n  branchcraft [folder] --port 4318 Use a different local port\n  branchcraft [folder] --mcp       Start the AI tool server over stdio\n\nOpen a browser: branchcraft [folder] --open\nChoose a project in the GUI: branchcraft --welcome --open\n\nGenerate client settings: branchcraft --connect codex|claude|cursor|generic /path/to/repo\n\nRequires Node.js 20+ and Git. Repositories remain normal Git repositories.');
+  console.log('Branchcraft — visual Git, without the command memorization.\n\n  branchcraft [folder]             Start the local UI (port 4317)\n  branchcraft [folder] --port 4318 Use a different local port\n  branchcraft [folder] --mcp       Start the AI tool server over stdio\n\nOpen a browser: branchcraft [folder] --open\nChoose a project in the GUI: branchcraft --welcome --open\n\nGenerate client settings: branchcraft --connect codex|claude|cursor|antigravity|generic /path/to/repo\n\nRequires Node.js 20+ and Git. Repositories remain normal Git repositories.');
 } else if (args[0] === '--connect') {
-  if (!args[1] || !args[2] || args.length!==3) throw Error('Usage: branchcraft --connect codex|claude|cursor|generic /absolute/repository');
+  if (!args[1] || !args[2] || args.length!==3) throw Error('Usage: branchcraft --connect codex|claude|cursor|antigravity|generic /absolute/repository');
   const {connectionConfig}=await import('../server/connect.mjs');
   process.stdout.write(await connectionConfig(args[1],args[2]));
 } else {

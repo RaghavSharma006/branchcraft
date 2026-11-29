@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { openRepository, state, diff, runAction, recovery, commitDetails, withGitEnvironment } from './git.mjs';
 import * as github from './github.mjs';
+import { projectMap } from './project-map.mjs';
+import { connectionConfig, installAgent } from './connect.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 let port = Number(process.env.BRANCHCRAFT_PORT ?? 4317);
 const token = randomBytes(32).toString('hex');
@@ -25,7 +27,7 @@ const server = http.createServer(async (req, res) => {
     try {
       let body = ''; for await (const chunk of req) { body += chunk; if (body.length > 128000) throw new Error('Request too large.'); }
       const input = JSON.parse(body || '{}');
-      if (['/api/open', '/api/action','/api/github/clone','/api/github/connect','/api/github/create-pull'].includes(url.pathname)) { if (busy) throw new Error('An operation is still running.'); busy = true; lock = true; }
+      if (['/api/open', '/api/action','/api/github/clone','/api/github/connect','/api/github/create-pull','/api/agent-install'].includes(url.pathname)) { if (busy) throw new Error('An operation is still running.'); busy = true; lock = true; }
       let result;
       if (url.pathname === '/api/open') { const next = await openRepository(input.path); result = await state(next); repo = next; }
       else if (url.pathname === '/api/session') result = repo ? await state(repo) : null;
@@ -40,6 +42,9 @@ const server = http.createServer(async (req, res) => {
       else if (!repo) throw new Error('Open a repository first.');
       else if (input.expectedRepo && input.expectedRepo !== repo) throw new Error('The active project changed in another tab. Refresh before continuing.');
       else if (url.pathname === '/api/state') result = await state(repo);
+      else if (url.pathname === '/api/project-map') { if(input.expectedRepo!==repo)throw Error('Refresh the active project first.'); result=await projectMap(repo); }
+      else if (url.pathname === '/api/agent-config') { if(input.expectedRepo!==repo)throw Error('Refresh the active project first.'); result=await connectionConfig(input.client,repo,input.write===true); }
+      else if (url.pathname === '/api/agent-install') { if(input.expectedRepo!==repo||input.confirm!==true)throw Error('Confirm the active project and installation first.'); result=await installAgent(input.client,repo,input.write===true); }
       else if (url.pathname === '/api/commit') result = await commitDetails(repo, input);
       else if (url.pathname === '/api/diff') result = await diff(repo, input);
       else if (url.pathname === '/api/recovery') result = await recovery(repo);

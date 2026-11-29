@@ -134,3 +134,7 @@ Bug reports should include the operation, Git/Node versions and a reproducible e
 ## 0.4.0 desktop preview
 
 The Windows x64 NSIS installer opens the local Git workspace in a dedicated desktop window. Node.js is bundled; Git for Windows is required. Builds are unsigned previews. The Desktop and IDE preview workflow packages the setup EXE, VSIX and CLI archive. CI build artifacts are not automatically promoted to a stable release.
+
+### Project dependency map and agent integration
+
+Use **Project map** in a local repository to inspect bounded file links (relative JS/TS import/require heuristics, not a semantic call graph). The map does not upload source files. Use **Connect AI agent** to generate or explicitly install project-scoped MCP config for Codex, Claude Code, Cursor or Antigravity. MCP defaults to read-only. Optional local writes permit ordinary local branch/commit/merge/stash actions, not pushing or rewriting history. The VSIX supplies editor buttons in compatible VS Code hosts; standalone Codex and Claude apps use MCP rather than an injected editor sidebar. `git_open_workspace` launches the local visual workspace on explicit request.

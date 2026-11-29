@@ -24,7 +24,7 @@ try {
  const done=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{child.kill();reject(Error('Installed MCP timed out'));},20000);child.on('error',e=>{clearTimeout(timeout);reject(e);});lines.on('line',line=>{try{const r=JSON.parse(line);responses.push(r);if(responses.length===3){clearTimeout(timeout);resolve();}}catch(e){clearTimeout(timeout);reject(e);}});});
  for(const [id,method,params] of [[1,'initialize',{protocolVersion:'2025-11-25'}],[2,'tools/list',{}],[3,'tools/call',{name:'git_status',arguments:{}}]])child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');
  await done;
- if(stderr||responses.some(r=>r.error||r.result?.isError)||responses[1].result.tools.length!==4||!JSON.parse(responses[2].result.content[0].text).path)throw Error('Installed MCP validation failed');
+ if(stderr||responses.some(r=>r.error||r.result?.isError)||responses[1].result.tools.length!==6||!JSON.parse(responses[2].result.content[0].text).path)throw Error('Installed MCP validation failed');
  child.stdin.end();lines.close();await new Promise(resolve=>{child.once('exit',resolve);child.kill();});child=undefined;
  console.log(`Package verified: ${packed.filename}, ${packed.size} bytes, no runtime dependencies; installed MCP and config generator passed.`);
 } finally {if(child)child.kill();await rm(temp,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
