@@ -29,6 +29,12 @@ async function choose(context){
  if(!repo)return;await launch(context,repo);
 }
 function activate(context){
+ const launchButton=vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left,20);
+ launchButton.text='$(git-branch) Branchcraft';
+ launchButton.tooltip='Open Branchcraft for the current Git workspace';
+ launchButton.command='branchcraft.open';
+ launchButton.show();
+ context.subscriptions.push(launchButton);
  const run=fn=>async()=>{try{await fn();}catch(e){vscode.window.showErrorMessage('Branchcraft: '+e.message);}};
  context.subscriptions.push(vscode.window.registerWebviewViewProvider('branchcraft.graph',{resolveWebviewView(v){view=v;v.webview.options={enableScripts:true};v.webview.html=html(address);v.onDidDispose(()=>{if(view===v)view=undefined;});}},{webviewOptions:{retainContextWhenHidden:true}}));
  context.subscriptions.push(vscode.commands.registerCommand('branchcraft.open',run(async()=>{await vscode.commands.executeCommand('workbench.view.extension.branchcraft');await choose(context);})),vscode.commands.registerCommand('branchcraft.editor',run(async()=>{if(!address)await choose(context);if(!address)return;const panel=vscode.window.createWebviewPanel('branchcraft.editor','Branchcraft',vscode.ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true});panels.add(panel);panel.webview.html=html(address);panel.onDidDispose(()=>panels.delete(panel));})),vscode.commands.registerCommand('branchcraft.online',()=>vscode.env.openExternal(vscode.Uri.parse('https://branchcraft-rho.vercel.app/'))),{dispose:stop});

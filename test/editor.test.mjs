@@ -8,11 +8,12 @@ import path from 'node:path';
 const require=createRequire(import.meta.url);
 
 test('editor adapter launches real local Git, enforces trust and cleans up its server', {timeout:30000}, async()=>{
-  const commands=new Map(),errors=[],children=[];let provider;
+  const commands=new Map(),errors=[],children=[];let provider,statusButton;
   const root=process.cwd();
   const vscode={
+    StatusBarAlignment:{Left:1},
     workspace:{isTrusted:false,workspaceFolders:[{name:'Test',uri:{scheme:'file',fsPath:root}}],getConfiguration:()=>({get:()=>process.execPath})},
-    window:{registerWebviewViewProvider:(_,p)=>{provider=p;return {dispose(){}};},showErrorMessage:m=>errors.push(m)},
+    window:{createStatusBarItem:()=>{statusButton={shown:false,show(){this.shown=true;},dispose(){}};return statusButton;},registerWebviewViewProvider:(_,p)=>{provider=p;return {dispose(){}};},showErrorMessage:m=>errors.push(m)},
     commands:{registerCommand:(name,fn)=>{commands.set(name,fn);return {dispose(){}};},executeCommand:async()=>{}},
   };
   const context={extensionPath:path.join(root,'extensions','vscode'),subscriptions:[]};
@@ -25,7 +26,7 @@ test('editor adapter launches real local Git, enforces trust and cleans up its s
   }}:require(name),setTimeout,clearTimeout,console});
   const adapter=module.exports;
   try {
-    adapter.activate(context);const view={webview:{},onDidDispose(){}};provider.resolveWebviewView(view);
+    adapter.activate(context);assert.equal(statusButton.shown,true);assert.equal(statusButton.command,'branchcraft.open');const view={webview:{},onDidDispose(){}};provider.resolveWebviewView(view);
     await commands.get('branchcraft.open')();assert.match(errors.pop(),/Trust this workspace/);assert.equal(children.length,0);
     vscode.workspace.isTrusted=true;
     await commands.get('branchcraft.open')();assert.equal(errors.length,0);assert.equal(children.length,1);
