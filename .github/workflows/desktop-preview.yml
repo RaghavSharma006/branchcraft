@@ -1,0 +1,41 @@
+name: Desktop and IDE preview
+on:
+  push:
+    branches: ['feat/desktop-agent-workspace']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run verify:package
+      - run: npm run prepare:editor
+      - run: New-Item -ItemType Directory -Force release
+      - run: npx --yes --package=@vscode/vsce@4.1.1 vsce package --no-dependencies --skip-license --out ../../release/branchcraft-0.4.0.vsix
+        working-directory: extensions/vscode
+      - run: npm pack --pack-destination release
+      - run: node scripts/prepare-desktop.mjs
+      - run: npm install --prefix desktop --no-audit --no-fund --package-lock=false
+      - run: npm --prefix desktop run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: Copy-Item desktop/out/Branchcraft-Setup-0.4.0-alpha.1.exe release/
+      - name: Upload unsigned preview installers and extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: branchcraft-windows-preview
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14

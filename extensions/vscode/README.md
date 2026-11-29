@@ -9,3 +9,7 @@ Requires Node.js 20+ and Git on PATH. Set **Branchcraft: Node Path** if Node is 
 Codex and Claude Code use the separate MCP integration. This extension does not add a custom sidebar to the Codex desktop app or Claude Code. Client tool permissions still apply.
 
 This is a sideloadable alpha, not a marketplace listing. The packaged runtime and manifest can be tested automatically; full interactive editor verification requires a VS Code-compatible host.
+
+## 0.4.0 preview
+
+The Branchcraft activity-bar icon auto-loads a single trusted local Git workspace. The status-bar Branchcraft button and Open Graph in Editor command are also available. Multi-folder workspaces require selection. Standalone agent application integration uses MCP, not a VS Code sidebar. Test compatible editor hosts before release.

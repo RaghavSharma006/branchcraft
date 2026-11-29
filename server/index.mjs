@@ -6,11 +6,11 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { openRepository, state, diff, runAction, recovery, commitDetails, withGitEnvironment } from './git.mjs';
 import * as github from './github.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
-const port = Number(process.env.BRANCHCRAFT_PORT || 4317);
+let port = Number(process.env.BRANCHCRAFT_PORT ?? 4317);
 const token = randomBytes(32).toString('hex');
 let repo = process.argv[2] ? await openRepository(path.resolve(process.argv[2])) : null;
 let busy = false;
-const origin = `http://127.0.0.1:${port}`;
+let origin = `http://127.0.0.1:${port}`;
 function authenticated(req) { const provided = req.headers['x-branchcraft-token']; if(typeof provided!=='string')return false; const value=Buffer.from(provided); const expected=Buffer.from(token); return value.length===expected.length && timingSafeEqual(value,expected); }
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer');
@@ -63,6 +63,7 @@ const server = http.createServer(async (req, res) => {
   } catch { res.writeHead(404).end('Build the interface first: npm run build'); }
 });
 server.listen(port, '127.0.0.1', async () => {
+  port=server.address().port; origin=`http://127.0.0.1:${port}`;
   const url=`${origin}/?session=${token}`;
   console.log(`Branchcraft is ready. Open this private local link:\n${url}`);
   if(process.env.BRANCHCRAFT_OPEN==='1') (await import('./browser.mjs')).openBrowser(url);
