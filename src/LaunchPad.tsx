@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowRight, Download, GitBranch, Github, Search, Blocks, Terminal, Code2, ExternalLink, LoaderCircle } from 'lucide-react';
 import './launch-pad.css';
 
@@ -9,9 +9,9 @@ const vsix='https://github.com/RaghavSharma006/branchcraft/releases/download/v0.
 const tgz='https://github.com/RaghavSharma006/branchcraft/releases/download/v0.3.0/branchcraft-0.3.0.tgz';
 export function LaunchPad({onExplore}:{onExplore:(repository:string)=>void}){
  const [query,setQuery]=useState(''),[results,setResults]=useState<Result[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[searched,setSearched]=useState(false);
- async function search(e:React.FormEvent){e.preventDefault();const term=query.trim();if(!term||busy)return;setBusy(true);setError('');setSearched(false);
+ async function search(e:FormEvent){e.preventDefault();const term=query.trim();if(!term||busy)return;setBusy(true);setError('');setSearched(false);
   try{
-   const url='https://api.github.com/search/repositories?q='+encodeURIComponent(term+' in:name,description')+'&sort=best-match&per_page=8';
+   const url='https://api.github.com/search/repositories?q='+encodeURIComponent(term+' in:name,description')+'&per_page=8';
    const response=await fetch(url,{headers:{Accept:'application/vnd.github+json'},credentials:'omit'});
    if(!response.ok){if(response.status===403||response.status===429)throw Error('GitHub search is rate-limited. Paste a repository URL above instead.');throw Error('Could not search GitHub right now.');}
    const data=await response.json() as SearchResult;
