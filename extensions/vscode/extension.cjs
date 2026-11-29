@@ -16,9 +16,9 @@ async function launch(context,repo){
  const executable=vscode.workspace.getConfiguration('branchcraft').get('nodePath','node');
  const proc=spawn(executable,[path.join(context.extensionPath,'runtime','bin','branchcraft.mjs'),repo.fsPath,'--port',String(port)],{cwd:repo.fsPath,windowsHide:true,stdio:['ignore','pipe','pipe']});child=proc;
  pending=new Promise((resolve,reject)=>{let output='',errors='';const timer=setTimeout(()=>{proc.kill();reject(Error('Local Git took too long to start.'));},20000);
- const fail=e=>{clearTimeout(timer);reject(e);};proc.once('error',()=>fail(Error('Could not start Node.js. Install Node.js 20+ or set Branchcraft: Node Path.')));
+ const fail=e=>{clearTimeout(timer);reject(e);};proc.once('error',()=>{if(version===generation){address=undefined;child=undefined;pending=undefined;activeRepo=undefined;render();}fail(Error('Could not start Node.js. Install Node.js 20+ or set Branchcraft: Node Path.'));});
  proc.stderr.on('data',b=>{errors=(errors+b).slice(-2000);});
- proc.once('exit',code=>{if(version===generation){address=undefined;child=undefined;render();}fail(Error(`Local Git stopped (${code}). ${errors}`));});
+ proc.once('exit',code=>{if(version===generation){address=undefined;child=undefined;pending=undefined;activeRepo=undefined;render();}fail(Error(`Local Git stopped (${code}). ${errors}`));});
  proc.stdout.on('data',b=>{output+=b;const match=output.match(/http:\/\/127\.0\.0\.1:\d+\/\?session=[a-f0-9]+/);if(match&&version===generation){clearTimeout(timer);address=match[0];render();resolve(address);}});
  });return pending;
 }
