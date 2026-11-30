@@ -60,3 +60,10 @@ test('a branch ref in the middle of a linear chain does not bend the history',()
  const graph=layout(input);assert.equal(new Set(graph.nodes.map(n=>n.y)).size,1);assertTopology(graph);
  assert.deepEqual(layout({...input,head:'b',current:'main'}),graph);
 });
+
+test('linear ref boundaries retain distinct lineage colors without inventing a fork',()=>{
+ const input=repo([commit('a'),commit('b',['a']),commit('c',['b'])],'c',[branch('main','b'),branch('feature','c')]);
+ const graph=layout(input),nodes=new Map(graph.nodes.map(n=>[n.hash,n]));
+ assert.equal(nodes.get('b').y,nodes.get('c').y);
+ assert.notEqual(nodes.get('b').color,nodes.get('c').color);
+});

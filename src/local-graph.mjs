@@ -1,7 +1,7 @@
 // Pure name-based colors: no storage, no dependency on HEAD or lane position.
 export function branchColor(name,remote=false){
  const key=remote?name.slice(name.indexOf('/')+1):name;
- if(key==='main')return '#b3a0ff';if(key==='master')return '#69d9b3';
+ if(key==='main'||key==='master')return '#569eff';if(key==='feature')return '#f5a742';
  let hash=2166136261;for(const char of key)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
  return 'hsl('+hash%360+' 65% 72%)';
 }
@@ -57,6 +57,8 @@ export function layout(repo) {
   if (ordered.length !== byHash.size) throw Error('Commit history contains a parent cycle.');
   for (const commit of ordered.slice().reverse()) followFirstParent(commit.hash);
 
+  // Retain the lineage's color when adjacent linear segments share a row.
+  const ownership=new Map([...lanes].map(([hash,lane])=>[hash,laneColors[lane]]));
   // A ref ending mid-chain is a label, not a fork. Join lanes along
   // unambiguous one-parent/one-child continuations before positioning them.
   const laneRoot=Array.from({length:laneCount},(_,i)=>i);
@@ -96,7 +98,7 @@ export function layout(repo) {
     nextY += Math.max(118, (labelRows ? 72 + (labelRows - 1) * 16 : 51) + 36);
   }
   const nodes = ordered.map(commit => ({...commit,
-    color:laneColors[lanes.get(commit.hash)], lane:lanes.get(commit.hash), component:groupIds.get(group(commit.hash)),
+    color:ownership.get(commit.hash)||laneColors[lanes.get(commit.hash)], lane:lanes.get(commit.hash), component:groupIds.get(group(commit.hash)),
     x:80 + depth.get(commit.hash) * 140, y:rowY[lanes.get(commit.hash)],
     missingParents:commit.parents.filter(hash => !byHash.has(hash)),
   })).sort((a, b) => a.x - b.x || a.lane - b.lane || a.hash.localeCompare(b.hash));
