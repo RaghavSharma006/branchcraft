@@ -6,6 +6,8 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { openRepository, state, diff, runAction, recovery, commitDetails, withGitEnvironment } from './git.mjs';
 import * as github from './github.mjs';
 import { projectMap } from './project-map.mjs';
+import { inspectFiles } from './file-inspector.mjs';
+import { historyEvidence } from './graph-evidence.mjs';
 import { connectionConfig, installAgent } from './connect.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 let port = Number(process.env.BRANCHCRAFT_PORT ?? 4317);
@@ -42,6 +44,8 @@ const server = http.createServer(async (req, res) => {
       else if (!repo) throw new Error('Open a repository first.');
       else if (input.expectedRepo && input.expectedRepo !== repo) throw new Error('The active project changed in another tab. Refresh before continuing.');
       else if (url.pathname === '/api/state') result = await state(repo);
+      else if (url.pathname === '/api/files') { if(input.expectedRepo!==repo||busy)throw Error('Refresh the active project after Git finishes.'); const target=repo; result=await inspectFiles(target,input); }
+      else if (url.pathname === '/api/graph-evidence') { if(input.expectedRepo!==repo||busy)throw Error('Refresh the active project after Git finishes.'); const target=repo; result=await historyEvidence(target,await state(target),typeof input.base==='string'?input.base:''); }
       else if (url.pathname === '/api/project-map') { if(input.expectedRepo!==repo)throw Error('Refresh the active project first.'); result=await projectMap(repo); }
       else if (url.pathname === '/api/agent-config') { if(input.expectedRepo!==repo)throw Error('Refresh the active project first.'); result=await connectionConfig(input.client,repo,input.write===true); }
       else if (url.pathname === '/api/agent-install') { if(input.expectedRepo!==repo||input.confirm!==true)throw Error('Confirm the active project and installation first.'); result=await installAgent(input.client,repo,input.write===true); }
