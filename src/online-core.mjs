@@ -13,6 +13,13 @@ export function onlineEndpoint(input) {
   case 'branch':if(typeof input.branch!=='string'||!input.branch||input.branch.length>1024)throw Error('Choose a branch.');return root+'/branches/'+encodeURIComponent(input.branch);
   case 'commits':if(!/^[a-f0-9]{40}$/i.test(input.sha||''))throw Error('Choose a branch tip.');return `${root}/commits?sha=${input.sha}&per_page=30&page=${page}`;
   case 'commit':if(!/^[a-f0-9]{40}$/i.test(input.sha||''))throw Error('Choose a commit.');return `${root}/commits/${input.sha}?per_page=100&page=${page}`;
+  case 'contents':{
+   if(!/^[a-f0-9]{40}$/i.test(input.sha||''))throw Error('Choose an exact commit snapshot.');
+   const folder=input.path??'';
+   if(typeof folder!=='string'||folder.length>2048||/[\x00-\x1f\\]/.test(folder)||folder&&(folder.split('/').some(p=>!p||p==='.'||p==='..'||p.toLowerCase()==='.git')))throw Error('Invalid repository directory.');
+   return root+'/contents'+(folder?'/'+folder.split('/').map(encodeURIComponent).join('/'):'')+'?ref='+input.sha;
+  }
+  case 'blob':if(!/^[a-f0-9]{40}$/i.test(input.sha||''))throw Error('Choose a valid Git blob.');return root+'/git/blobs/'+input.sha;
   default:throw Error('Unsupported online operation.');
  }
 }

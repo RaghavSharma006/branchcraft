@@ -27,3 +27,12 @@ test('graph retains merge edges, topological order and missing-parent boundaries
  assert.equal(nodes.find(n=>n.sha==='merge').parents.length,2);assert.equal(nodes.find(n=>n.sha==='unrelated').parents[0].sha,'not-loaded');
  assert.equal(new Set(nodes.map(n=>n.sha)).size,5);
 });
+
+test('read-only directory and blob endpoints pin snapshots and encode each path segment',()=>{
+ const sha='a'.repeat(40),repository='a/b';
+ assert.equal(onlineEndpoint({repository,kind:'contents',sha,path:''}),'repos/a/b/contents?ref='+sha);
+ assert.equal(onlineEndpoint({repository,kind:'contents',sha,path:'src/a #?b'}),'repos/a/b/contents/src/a%20%23%3Fb?ref='+sha);
+ assert.equal(onlineEndpoint({repository,kind:'blob',sha}),'repos/a/b/git/blobs/'+sha);
+ for(const path of ['../a','a/../b','/a','a//b','a\\b','.git/config'])assert.throws(()=>onlineEndpoint({repository,kind:'contents',sha,path}));
+ assert.throws(()=>onlineEndpoint({repository,kind:'blob',sha:'main'}));
+});
