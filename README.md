@@ -17,6 +17,13 @@ Branchcraft turns branches, commits and Git operations into a small local web ap
 - **Connect GitHub locally:** repository browsing, cloning, pull requests and CI status with your existing credentials.
 - **Use an AI client:** portable MCP tools and an optional agent skill for Codex, Claude Code, Cursor or another local stdio MCP client.
 
+## Inspect your project files
+
+- **Local app:** open a Git repository and choose **Files & folders** in the sidebar. Browse the current working directory, choose another branch or commit in the Snapshot menu, or select a commit in the graph and click **Browse snapshot**. Inspecting another version does not check it out or change your working files. Modified working files can be opened in the diff viewer.
+- **Online explorer:** open a GitHub repository, then choose **Files & folders** next to Commit history. Change the branch in the branch selector or open a historical commit with **Browse this snapshot**. Private repositories require a connected GitHub account in the local application.
+
+Text previews have line numbers and a copy action. They are limited to 128 KiB and never execute repository code. Local browsing includes tracked and non-ignored working paths and excludes Git internals, selected sensitive/generated paths and symbolic links. Large and binary files are identified without displaying their contents. Directory listings are capped at 1,000 entries; GitHub API limits apply online.
+
 ## Choose your workspace
 
 | | Local app | Hosted explorer |
